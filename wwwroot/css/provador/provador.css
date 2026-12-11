@@ -224,28 +224,82 @@
     }
 
 /* ==========================================
-   MODAL AVATAR
+   NOVO ESPELHO INTELIGENTE
 ========================================== */
 
 .avatar-layout {
-    grid-template-columns: 42% 58%;
+    grid-template-columns: 46% 54%;
 }
+
+
+/* ==========================================
+   LADO ESQUERDO — ESPELHO
+========================================== */
 
 .avatar-esquerda {
     position: relative;
     display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    background: #fff;
+    flex-direction: column;
+    background: linear-gradient( 180deg, #f8f8f8 0%, #eeeeee 100% );
     overflow: hidden;
     padding: 0;
 }
 
+
+/* Cabeçalho do espelho */
+
+.espelho-cabecalho {
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-bottom: 1px solid #e5e5e5;
+    background: rgba(255,255,255,.82);
+    z-index: 20;
+}
+
+.espelho-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: .3px;
+}
+
+.status-ponto {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #222;
+}
+
+.espelho-ajuda {
+    font-size: 11px;
+    color: #888;
+}
+
+
+/* ==========================================
+   ÁREA DO AVATAR
+========================================== */
+
+.avatar-espelho {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
 #avatar3DContainer {
+    position: relative;
     width: 100%;
     height: 100%;
-    min-height: 560px;
-    position: relative;
+    min-height: 0;
     overflow: hidden;
 }
 
@@ -254,205 +308,490 @@
         height: 100% !important;
         display: block;
     }
-/* ==========================================
- Paleta de pele
-========================================== */
-.cores-avatar {
+
+
+/* Carregando */
+
+#avatar3DCarregando,
+.avatar3D-carregando,
+.avatar-3d-carregando {
     position: absolute;
-    right: 30px;
-    top: 50%;
-    transform: translateY(-50%);
+    inset: 0;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    font-size: 13px;
+    z-index: 5;
+    pointer-events: none;
 }
 
-.cor-avatar {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    transition: .15s;
-}
-
-    .cor-avatar:nth-child(1) {
-        background: #f1efea;
-    }
-
-    .cor-avatar:nth-child(2) {
-        background: #e6dcc2;
-    }
-
-    .cor-avatar:nth-child(3) {
-        background: #d5a983;
-    }
-
-    .cor-avatar:nth-child(4) {
-        background: #c78f63;
-    }
-
-    .cor-avatar:nth-child(5) {
-        background: #b68057;
-    }
-
-    .cor-avatar:nth-child(6) {
-        background: #8f5536;
-    }
-
-    .cor-avatar:nth-child(7) {
-        background: #3a2020;
-    }
-
-    .cor-avatar.ativo {
-        outline: 3px solid #4b5563;
-        outline-offset: 3px;
-        transform: scale(1.08);
-        box-shadow: 0 0 10px rgba(0,0,0,.18);
-    }
 
 /* ==========================================
- Texto
+   MARCADORES DO CORPO
 ========================================== */
-.avatar-direita {
-    padding: 55px;
+
+.marcador-medida {
+    position: absolute;
+    z-index: 15;
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    pointer-events: none;
+    transform: translateY(-50%);
 }
 
-    .avatar-direita h2 {
-        font-size: 34px;
-        font-weight: 700;
-        margin-bottom: 18px;
+.marcador-ponto {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #222;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 7px rgba(0,0,0,.2);
+}
+
+.marcador-label {
+    background: rgba(255,255,255,.94);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    white-space: nowrap;
+}
+
+
+/*
+   Posicionamento aproximado dos marcadores
+   sobre o manequim.
+*/
+
+.marcador-torax {
+    top: 25%;
+    left: 57%;
+}
+
+.marcador-cintura {
+    top: 37%;
+    left: 57%;
+}
+
+.marcador-quadril {
+    top: 47%;
+    left: 57%;
+}
+
+
+/* ==========================================
+   CONTROLES DE VISUALIZAÇÃO
+========================================== */
+
+.controles-espelho {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: rgba(255,255,255,.88);
+    border-top: 1px solid #e2e2e2;
+    z-index: 20;
+}
+
+.btn-visao {
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: #fff;
+    color: #777;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .18s;
+}
+
+    .btn-visao:hover {
+        border-color: #aaa;
+        color: #222;
     }
+
+    .btn-visao.ativo {
+        background: #222;
+        border-color: #222;
+        color: #fff;
+    }
+
+
+/* ==========================================
+   LEGENDA
+========================================== */
+
+.legenda-espelho {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    padding: 7px 15px 10px;
+    background: rgba(255,255,255,.88);
+}
+
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    color: #888;
+}
+
+.legenda-ponto {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #222;
+}
+
+
+/* ==========================================
+   LADO DIREITO
+========================================== */
+
+.avatar-direita {
+    padding: 32px 34px 25px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+.cabecalho-ajuste {
+    margin-bottom: 18px;
+}
+
+.etapa-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #888;
+    letter-spacing: 1px;
+}
+
+.avatar-direita h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #222;
+}
 
 .avatar-texto {
-    color: #555;
-    line-height: 1.5;
-    margin-bottom: 35px;
+    margin: 0;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.45;
 }
 
-/* ============================
-   RÉGUA PERSONALIZADA
-============================ */
 
-.regua {
-    display: grid;
-    grid-template-columns: 40px 1fr 40px;
-    align-items: center;
-    gap: 18px;
-}
+/* ==========================================
+   RESULTADO DO TAMANHO
+========================================== */
 
-.btn-regua {
-    width: 34px;
-    height: 34px;
-    border: none;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,.12);
-    font-size: 22px;
-    cursor: pointer;
-    transition: .15s;
-}
-
-    .btn-regua:hover {
-        transform: translateY(-1px);
-    }
-
-.trilho {
-    position: relative;
-    height: 36px;
+.resultado-tamanho {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 15px;
+    margin-bottom: 18px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fafafa;
 }
 
-    .trilho::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: #444;
+.resultado-tamanho-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.resultado-label {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+#tamanhoRecomendado {
+    font-size: 25px;
+    line-height: 1;
+    color: #222;
+}
+
+.resultado-descricao {
+    max-width: 180px;
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: right;
+    color: #777;
+}
+
+
+/* ==========================================
+   ANÁLISE DAS MEDIDAS
+========================================== */
+
+.analise-medidas {
+    margin-bottom: 16px;
+}
+
+.analise-titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+    .analise-titulo span {
+        font-size: 13px;
+        font-weight: 700;
+        color: #222;
     }
 
-.marcas {
-    position: absolute;
-    width: 100%;
+    .analise-titulo small {
+        font-size: 10px;
+        color: #999;
+    }
+
+
+/* Cada região */
+
+.analise-regiao {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.regiao-icone {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #f2f2f2;
+    color: #555;
+}
+
+    .regiao-icone i {
+        font-size: 14px;
+    }
+
+.regiao-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+    .regiao-info strong {
+        font-size: 12px;
+        color: #222;
+    }
+
+    .regiao-info span {
+        font-size: 10px;
+        color: #999;
+    }
+
+.regiao-ajuste {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.ajuste-status {
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+}
+
+.regiao-ajuste small {
+    font-size: 9px;
+    color: #999;
+}
+
+
+/* ==========================================
+   TAMANHOS
+========================================== */
+
+.selecao-tamanho {
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+.selecao-tamanho-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+    .selecao-tamanho-cabecalho strong {
+        font-size: 12px;
+        color: #222;
+    }
+
+.btn-editar-medidas {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: none;
+    color: #777;
+    font-size: 10px;
+    cursor: pointer;
+    padding: 3px;
+}
+
+    .btn-editar-medidas:hover {
+        color: #222;
+    }
+
+
+.tamanhos-opcoes {
+    display: flex;
+    gap: 6px;
+}
+
+.tamanho-opcao {
+    min-width: 42px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    color: #555;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .18s;
+}
+
+    .tamanho-opcao:hover {
+        border-color: #999;
+    }
+
+    .tamanho-opcao.ativo {
+        background: #222;
+        color: #fff;
+        border-color: #222;
+    }
+
+
+/* ==========================================
+   RODAPÉ
+========================================== */
+
+.rodape-provador {
+    margin-top: 8px;
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
-}
-
-    .marcas span {
-        width: 2px;
-        height: 12px;
-        background: #555;
-    }
-
-.ponteiro {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #333;
-    cursor: grab;
-}
-
-    .ponteiro:active {
-        cursor: grabbing;
-    }
-
-/* ==========================================
- Controles
-========================================== */
-.controle-medida {
-    margin-bottom: 26px;
-}
-
-    .controle-medida label {
-        display: block;
-        text-align: center;
-        margin-bottom: 10px;
-        font-weight: 500;
-    }
-
-.slider-personalizado {
-    display: grid;
-    grid-template-columns: 40px 1fr 40px;
     align-items: center;
-    gap: 18px;
 }
 
-    .slider-personalizado button {
-        width: 34px;
-        height: 34px;
-        border: none;
-        background: #fff;
-        box-shadow: 0 3px 10px rgba(0,0,0,.12);
-        cursor: pointer;
-        border-radius: 6px;
-        font-size: 22px;
+.indicadores {
+    display: flex;
+    gap: 7px;
+}
+
+    .indicadores span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d2d2d2;
     }
 
-    .slider-personalizado input {
-        width: 100%;
+    .indicadores .ativo {
+        background: #222;
     }
 
-/* ==========================================
- Rodapé
-========================================== */
 .acoes-rodape {
     display: flex;
-    gap: 12px;
+    gap: 8px;
 }
 
 .btn-secundario {
-    width: 95px;
-    height: 42px;
-    border: none;
-    background: #e5e5e5;
+    width: 82px;
+    height: 38px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #555;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+    .btn-secundario:hover {
+        border-color: #aaa;
+        color: #222;
+    }
+
+.btn-proximo {
+    min-width: 125px;
+    height: 38px;
+    border: none;
+    border-radius: 7px;
+    background: #222;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .btn-proximo:hover {
+        background: #333;
+    }
+
+
+/* ==========================================
+   RESPONSIVO
+========================================== */
+
+@media (max-width: 900px) {
+
+    .provador-container {
+        width: 95vw;
+        height: 90vh;
+    }
+
+    .avatar-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 48% 52%;
+    }
+
+    .avatar-direita {
+        padding: 22px;
+    }
+
+        .avatar-direita h2 {
+            font-size: 23px;
+        }
+
+    .legenda-espelho {
+        display: none;
+    }
 }

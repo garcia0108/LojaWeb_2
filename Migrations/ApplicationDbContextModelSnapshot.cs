@@ -863,6 +863,57 @@ namespace LojaWeb_2.Migrations
                     b.ToTable("MedidasModelagem");
                 });
 
+            modelBuilder.Entity("LojaWeb_2.Models.MedidasCorporais", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Braco")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Cintura")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Entrepernas")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Ombro")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Pescoco")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Punho")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Quadril")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Torax")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId")
+                        .IsUnique();
+
+                    b.ToTable("MedidasCorporais");
+                });
+
             modelBuilder.Entity("LojaWeb_2.Models.Modelagem", b =>
                 {
                     b.Property<int>("Id")
@@ -1630,6 +1681,17 @@ namespace LojaWeb_2.Migrations
                         .IsRequired();
 
                     b.Navigation("Modelagem");
+                });
+
+            modelBuilder.Entity("LojaWeb_2.Models.MedidasCorporais", b =>
+                {
+                    b.HasOne("LojaWeb_2.Models.Cliente", "Cliente")
+                        .WithOne()
+                        .HasForeignKey("LojaWeb_2.Models.MedidasCorporais", "ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
                 });
 
             modelBuilder.Entity("LojaWeb_2.Models.Modelagem", b =>

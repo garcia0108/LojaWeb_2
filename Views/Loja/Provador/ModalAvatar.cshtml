@@ -1,92 +1,453 @@
 ﻿@model LojaWeb_2.Models.Produto
 
-
-
 <div id="modalAvatar" class="provador-modal">
 
     <div class="provador-container avatar-layout">
 
+        <!-- =========================================================
+             BOTÃO FECHAR
+        ========================================================== -->
+
         <button id="btnFecharAvatar"
                 class="provador-fechar"
-                type="button">
+                type="button"
+                aria-label="Fechar">
 
             <i class="bi bi-x-lg"></i>
 
         </button>
 
-        <!-- LADO ESQUERDO -->
+
+        <!-- =========================================================
+             LADO ESQUERDO
+             ESPELHO / AVATAR
+        ========================================================== -->
 
         <div class="avatar-esquerda">
 
-            <div id="avatar3DContainer">
+            <!-- Cabeçalho do espelho -->
 
-                
+            <div class="espelho-cabecalho">
+
+                <span class="espelho-status">
+                    <span class="status-ponto"></span>
+                    Espelho Inteligente
+                </span>
+
+                <span class="espelho-ajuda">
+                    Visualização do ajuste
+                </span>
 
             </div>
 
-            <div class="cores-avatar">
 
-                <button class="cor-avatar ativo" data-cor="1"></button>
-                <button class="cor-avatar" data-cor="2"></button>
-                <button class="cor-avatar" data-cor="3"></button>
-                <button class="cor-avatar" data-cor="4"></button>
-                <button class="cor-avatar" data-cor="5"></button>
-                <button class="cor-avatar" data-cor="6"></button>
-                <button class="cor-avatar" data-cor="7"></button>
+            <!-- Área principal do avatar -->
+
+            <div id="avatar3DContainer"
+                 class="avatar-espelho">
+
+                <!--
+                    O avatar 3D será carregado aqui pelo
+                    avatar-3d.js
+                -->
+
+                <div id="avatar3DCarregando"
+                     class="avatar3D-carregando">
+
+                    Carregando seu avatar...
+
+                </div>
+
+
+                <!-- Marcadores das regiões do corpo -->
+
+                <div class="marcador-medida marcador-torax"
+                     data-medida="torax">
+
+                    <span class="marcador-ponto"></span>
+
+                    <span class="marcador-label">
+                        Tórax
+                    </span>
+
+                </div>
+
+
+                <div class="marcador-medida marcador-cintura"
+                     data-medida="cintura">
+
+                    <span class="marcador-ponto"></span>
+
+                    <span class="marcador-label">
+                        Cintura
+                    </span>
+
+                </div>
+
+
+                <div class="marcador-medida marcador-quadril"
+                     data-medida="quadril">
+
+                    <span class="marcador-ponto"></span>
+
+                    <span class="marcador-label">
+                        Quadril
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 CONTROLES DE VISUALIZAÇÃO
+            ====================================================== -->
+
+            <div class="controles-espelho">
+
+                <button type="button"
+                        class="btn-visao ativo"
+                        data-visao="frente">
+
+                    <i class="bi bi-person-standing"></i>
+
+                    Frente
+
+                </button>
+
+
+                <button type="button"
+                        class="btn-visao"
+                        data-visao="lateral">
+
+                    <i class="bi bi-person"></i>
+
+                    Lateral
+
+                </button>
+
+
+                <button type="button"
+                        class="btn-visao"
+                        data-visao="costas">
+
+                    <i class="bi bi-person-standing"></i>
+
+                    Costas
+
+                </button>
+
+            </div>
+
+
+            <!-- Indicador de referência -->
+
+            <div class="legenda-espelho">
+
+                <span class="legenda-item">
+
+                    <span class="legenda-ponto"></span>
+
+                    Região analisada
+
+                </span>
+
+                <span class="legenda-item">
+
+                    <i class="bi bi-arrow-left-right"></i>
+
+                    Ajuste baseado nas medidas
+
+                </span>
 
             </div>
 
         </div>
 
-        <!-- LADO DIREITO -->
+
+        <!-- =========================================================
+             LADO DIREITO
+             ANÁLISE DO AJUSTE
+        ========================================================== -->
 
         <div class="avatar-direita">
 
-            <h2>Ajuste o formato do corpo</h2>
 
-            <p class="avatar-texto">
+            <!-- Título -->
 
-                Este é o formato aproximado do corpo que geramos com suas medidas.
-                Ajuste somente se for necessário.
+            <div class="cabecalho-ajuste">
 
-            </p>
+                <h2>
+                    Espelho de Ajuste
+                </h2>
 
-            <!-- TÓRAX -->
+                <p class="avatar-texto">
 
-            <div class="controle-medida">
+                    Veja como a peça se relaciona com suas medidas
+                    corporais antes de escolher o tamanho.
 
-                <label>Tórax</label>
+                </p>
 
-                <div class="regua" data-slider="torax">
+            </div>
 
-                    <button class="btn-regua menos"
-                            data-target="torax"
-                            type="button">
 
-                        −
+            <!-- =====================================================
+                 RESULTADO GERAL
+            ====================================================== -->
 
-                    </button>
+            <div class="resultado-tamanho">
 
-                    <div class="trilho">
+                <div class="resultado-tamanho-info">
 
-                        <div class="marcas">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
+                    <span class="resultado-label">
+                        Tamanho recomendado
+                    </span>
 
-                        <div class="ponteiro"
-                             id="ponteiroTorax"></div>
+                    <strong id="tamanhoRecomendado">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="resultado-descricao"
+                     id="descricaoTamanho">
+
+                    Analisando suas medidas...
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 ANÁLISE DAS REGIÕES
+            ====================================================== -->
+
+            <div class="analise-medidas">
+
+                <div class="analise-titulo">
+
+                    <span>
+                        Análise do ajuste
+                    </span>
+
+                    <small>
+                        Medidas corporais
+                    </small>
+
+                </div>
+
+
+                <!-- TÓRAX -->
+
+                <div class="analise-regiao"
+                     data-regiao="torax">
+
+                    <div class="regiao-icone">
+
+                        <i class="bi bi-person"></i>
 
                     </div>
 
-                    <button class="btn-regua mais"
-                            data-target="torax"
-                            type="button">
 
-                        +
+                    <div class="regiao-info">
+
+                        <strong>
+                            Tórax
+                        </strong>
+
+                        <span id="valorTorax">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="regiao-ajuste">
+
+                        <span class="ajuste-status"
+                              id="statusTorax">
+
+                            Aguardando
+
+                        </span>
+
+                        <small id="detalheTorax">
+
+                            —
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CINTURA -->
+
+                <div class="analise-regiao"
+                     data-regiao="cintura">
+
+                    <div class="regiao-icone">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+
+                    <div class="regiao-info">
+
+                        <strong>
+                            Cintura
+                        </strong>
+
+                        <span id="valorCintura">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="regiao-ajuste">
+
+                        <span class="ajuste-status"
+                              id="statusCintura">
+
+                            Aguardando
+
+                        </span>
+
+                        <small id="detalheCintura">
+
+                            —
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUADRIL -->
+
+                <div class="analise-regiao"
+                     data-regiao="quadril">
+
+                    <div class="regiao-icone">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+
+                    <div class="regiao-info">
+
+                        <strong>
+                            Quadril
+                        </strong>
+
+                        <span id="valorQuadril">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="regiao-ajuste">
+
+                        <span class="ajuste-status"
+                              id="statusQuadril">
+
+                            Aguardando
+
+                        </span>
+
+                        <small id="detalheQuadril">
+
+                            —
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 TAMANHOS
+            ====================================================== -->
+
+            <div class="selecao-tamanho">
+
+                <div class="selecao-tamanho-cabecalho">
+
+                    <strong>
+                        Tamanhos disponíveis
+                    </strong>
+
+                    <button type="button"
+                            id="btnEditarMedidas"
+                            class="btn-editar-medidas">
+
+                        <i class="bi bi-pencil"></i>
+
+                        Editar medidas
+
+                    </button>
+
+                </div>
+
+
+                <div class="tamanhos-opcoes">
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="PP">
+
+                        PP
+
+                    </button>
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="P">
+
+                        P
+
+                    </button>
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="M">
+
+                        M
+
+                    </button>
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="G">
+
+                        G
+
+                    </button>
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="GG">
+
+                        GG
+
+                    </button>
+
+                    <button type="button"
+                            class="tamanho-opcao"
+                            data-tamanho="XGG">
+
+                        XGG
 
                     </button>
 
@@ -94,61 +455,23 @@
 
             </div>
 
-            <!-- CINTURA -->
 
-            <div class="controle-medida">
-
-                <label>Cintura</label>
-
-                <div class="slider-personalizado">
-
-                    <button id="menosCintura" type="button">−</button>
-
-                    <input id="cinturaSlider"
-                           type="range"
-                           min="-100"
-                           max="100"
-                           value="0">
-
-                    <button id="maisCintura" type="button">+</button>
-
-                </div>
-
-            </div>
-
-            <!-- QUADRIL -->
-
-            <div class="controle-medida">
-
-                <label>Quadril</label>
-
-                <div class="slider-personalizado">
-
-                    <button id="menosQuadril" type="button">−</button>
-
-                    <input id="quadrilSlider"
-                           type="range"
-                           min="-100"
-                           max="100"
-                           value="0">
-
-                    <button id="maisQuadril" type="button">+</button>
-
-                </div>
-
-            </div>
-
-            <!-- RODAPÉ -->
+            <!-- =====================================================
+                 RODAPÉ
+            ====================================================== -->
 
             <div class="rodape-provador">
 
                 <div class="indicadores">
 
-                    <span></span>
+                    <span class="ativo"></span>
 
                     <span class="ativo"></span>
 
+                    <span></span>
+
                 </div>
+
 
                 <div class="acoes-rodape">
 
@@ -160,11 +483,14 @@
 
                     </button>
 
+
                     <button id="btnProximoAvatar"
                             class="btn-proximo"
                             type="button">
 
-                        Próximo
+                        Ver resultado
+
+                        <i class="bi bi-arrow-right"></i>
 
                     </button>
 
@@ -176,7 +502,4 @@
 
     </div>
 
-
 </div>
-
-                    

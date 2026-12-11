@@ -5,49 +5,37 @@ let renderer;
 let scene;
 let camera;
 let avatar;
-let coresLigadas = false;
+let grupoProvador;
 
-const ossos = {};
-
-//Guardar as malhas da pele
-const malhasPele = [];
-
-//Criar a paleta
-const tonsPele = {
-    1: "#F4E8D5",
-    2: "#E7C8A0",
-    3: "#D6A070",
-    4: "#B97A56",
-    5: "#8A5A3C",
-    6: "#5E3B2A",
-    7: "#2B1A14"
-};
-
-function alterarTomPele(indice) {
-
-    const cor = tonsPele[indice];
-
-    avatar.traverse((obj) => {
-
-        if (!obj.isMesh) return;
-
-        obj.material = obj.material.clone();
-        obj.material.color.set(cor);
-
-    });
-
-}
-
+/**
+ * Inicializa o avatar 3D estático.
+ */
 export function inicializarAvatar() {
 
     const container = document.getElementById("avatar3DContainer");
 
-    if (!container) return;
+    if (!container) {
+        console.warn("Container do avatar 3D não encontrado.");
+        return;
+    }
 
-    // Evita criar dois renderizadores
-    if (renderer) return;
+    // Evita criar dois renderizadores.
+    if (renderer) {
+        return;
+    }
+
+    // =====================================================
+    // CENA
+    // =====================================================
 
     scene = new THREE.Scene();
+
+    grupoProvador = new THREE.Group();
+    scene.add(grupoProvador);
+
+    // =====================================================
+    // CÂMERA
+    // =====================================================
 
     camera = new THREE.PerspectiveCamera(
         35,
@@ -56,332 +44,358 @@ export function inicializarAvatar() {
         100
     );
 
-    camera.position.set(0, 1.15, 3);
+    camera.position.set(0, 1.0, 4.5);
+
+    // =====================================================
+    // RENDERIZADOR
+    // =====================================================
 
     renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true
     });
 
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
+
+    renderer.setSize(
+        container.clientWidth,
+        container.clientHeight
+    );
 
     container.appendChild(renderer.domElement);
 
-    // Luz ambiente
-    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    // =====================================================
+    // ILUMINAÇÃO
+    // =====================================================
 
-    // Luz principal
-    const luz = new THREE.DirectionalLight(0xffffff, 2);
-    luz.position.set(2, 4, 3);
-    scene.add(luz);
+    const luzAmbiente = new THREE.AmbientLight(
+        0xffffff,
+        1.4
+    );
+
+    scene.add(luzAmbiente);
+
+    const luzPrincipal = new THREE.DirectionalLight(
+        0xffffff,
+        2
+    );
+
+    luzPrincipal.position.set(
+        2,
+        4,
+        3
+    );
+
+    scene.add(luzPrincipal);
+
+    // =====================================================
+    // CARREGAR AVATAR
+    // =====================================================
 
     const loader = new GLTFLoader();
 
     loader.load(
-        "/assets/avatar/avatar-masculino.glb",
+        "/assets/avatar/adult-male-lod.glb",
 
         function (gltf) {
 
             avatar = gltf.scene;
 
+            // =================================================
+            // CONFIGURAÇÃO VISUAL
+            // =================================================
 
-             // Câmera um pouco mais afastada
-            camera.position.set(0, 1.1, 3.8);
+            avatar.scale.set(
+                1.4,
+                1.4,
+                1.4
+            );
 
-            avatar.scale.set(1.55,1.55,1.55);
+            avatar.position.set(
+                0,
+                -0.25,
+                0
+            );
 
-            // sobe bastante
-            avatar.position.set(0,-0.25,0);
+            avatar.rotation.y = 0.30;
 
-            // leve inclinação igual à referência
-            avatar.rotation.y=0.30;
+            grupoProvador.add(avatar);
 
-            scene.add(avatar);
+            // NOVA POLO 3D
+            const loaderRoupa = new GLTFLoader();
 
-            // ==========================================
-            // GUARDAR OSSOS
-            // ==========================================
-            avatar.traverse((obj) => {
-                if (obj.isBone) {
-                    ossos[obj.name] = obj;
+            loaderRoupa.load(
+                "/assets/avatar/gray-polo-shirt.glb",
+                function (gltfRoupa) {
+
+                    const camisa = gltfRoupa.scene;
+                    camisa.traverse((obj) => {
+                        if (obj.isMesh) {
+                            console.log(
+                                "MESH DA POLO:",
+                                obj.name,
+                                "MATERIAL:",
+                                obj.material?.name
+                            );
+                        }
+                    });
+
+                    function obterCorPolo(nomeCor) {
+
+                        if (!nomeCor) {
+                            return "#556B2F";
+                        }
+
+                        const cor = nomeCor
+                            .toLowerCase()
+                            .normalize("NFD")
+                            .replace(/[\u0300-\u036f]/g, "");
+
+                       const mapaCores = {
+                            "verde musgo": "#556B2F",
+                            "verde": "#228B22",
+                            "azul royal": "#4169E1",
+                            "azul": "#2563EB",
+                            "preto": "#111111",
+                            "branco": "#F5F5F5",
+                            "cinza": "#777777",
+                            "cinza claro": "#BDBDBD",
+                            "vermelho": "#B91C1C",
+                            "amarelo": "#EAB308",
+                            "laranja": "#EA580C",
+                            "rosa": "#EC4899",
+                            "roxo": "#7C3AED",
+                            "marrom": "#78350F",
+                            "bege": "#D6C2A3"
+                        };
+
+                        return mapaCores[cor] || "#556B2F";
+                    }
+
+
+                    function aplicarCorPolo(nomeCor) {
+
+                        if (!camisa) {
+                            return;
+                        }
+
+                        //obter Cor hexadecimal da polo
+                        const hexadecimal =
+                            window.obterCorVisual
+                                ? window.obterCorVisual(nomeCor)
+                                : "#556B2F";
+
+                        camisa.traverse((obj) => {
+
+                            if (!obj.isMesh || !obj.material) {
+                                return;
+                            }
+
+                            if (Array.isArray(obj.material)) {
+
+                                obj.material.forEach(material => {
+
+                                    if (material && material.color) {
+                                        material.color.set(hexadecimal);
+                                    }
+
+                                });
+
+                            } else {
+
+                                obj.material.color.set(hexadecimal);
+
+                            }
+
+                        });
+
+                        console.log(
+                            "Cor da polo atualizada:",
+                            nomeCor,
+                            hexadecimal
+                        );
+                    }
+
+                    window.aplicarCorPolo = aplicarCorPolo;
+
+                    camisa.scale.set(10, 8, 13);//(10=LARGURA, 8=ALTURA, 12=PROFUNDIDADE)
+                    camisa.position.set(0, 0.99, 0);
+                    camisa.rotation.y = 0.30;
+
+                    grupoProvador.add(camisa);
+
+                    window.camisaProvador = camisa;
+
+                    const corAtual =
+                        document.getElementById("nomeCorSelecionada")?.textContent?.trim();
+
+                    console.log("COR DO PRODUTO ENVIADA PARA A POLO:", corAtual);
+
+                    if (window.obterCorVisual && corAtual) {
+                        aplicarCorPolo(corAtual);
+                    } else {
+                        console.warn("obterCorVisual não encontrada ou cor vazia:", corAtual);
+                    }
+
+                    console.log("Polo 3D carregada!");
+
+                },
+                function (progresso) {
+
+                    if (!progresso.total) return;
+
+                    const percentual =
+                        (progresso.loaded / progresso.total) * 100;
+
+                    console.log(
+                        `Carregando polo: ${percentual.toFixed(0)}%`
+                    );
+
+                },
+                function (erro) {
+
+                    console.error(
+                        "Erro ao carregar a polo 3D:",
+                        erro
+                    );
+
                 }
-            });
+            );
 
-            avatar.traverse((obj) => {
+            console.log("Avatar estático carregado.");
 
-                if (!obj.isMesh) return;
+            // Remove mensagem de carregamento.
+            const carregando =
+                document.getElementById("avatar3DCarregando");
 
-                console.log({
-                    mesh: obj.name,
-                    material: obj.material?.name
-                });
+            if (carregando) {
+                carregando.style.display = "none";
+            }
 
-            });
-
-            // ==========================================
-            // APLICAR CONFIGURAÇÕES DO AVATAR
-            // =========================================
-            aplicarPoseProvador(avatar);
-            ligarCoresPele();
-            alterarTomPele(3);
-
-            // ==========================================
-            // APLICAR DADOS DO PROVADOR AO AVATAR
-            // ==========================================
-            if (window.dadosProvador) {
-
-    console.log("DADOS RECEBIDOS PELO AVATAR:", {
-        altura: window.dadosProvador.altura,
-        peso: window.dadosProvador.peso,
-        imc: window.dadosProvador.imc
-    });
-
-    window.aplicarPesoAvatar?.(
-        window.dadosProvador.altura,
-        window.dadosProvador.peso,
-        window.dadosProvador.imc
-    );
-
-}
-
-            console.log("Avatar carregado!");
-
-            // Guarda para usarmos depois nos morphs
+            // Disponibiliza o avatar para futuras funcionalidades.
             window.avatarMesh = avatar;
-
         },
 
-        undefined,
+        function (progresso) {
+
+            if (!progresso.total) {
+                return;
+            }
+
+            const percentual =
+                (progresso.loaded / progresso.total) * 100;
+
+            console.log(
+                `Carregando avatar: ${percentual.toFixed(0)}%`
+            );
+        },
 
         function (erro) {
 
-            console.error("Erro carregando avatar:", erro);
+            console.error(
+                "Erro ao carregar o avatar 3D:",
+                erro
+            );
 
+            const carregando =
+                document.getElementById("avatar3DCarregando");
+
+            if (carregando) {
+                carregando.textContent =
+                    "Não foi possível carregar o avatar.";
+            }
         }
     );
 
+    // =====================================================
+    // RESPONSIVIDADE
+    // =====================================================
+
     window.addEventListener("resize", () => {
 
-        camera.aspect =
-            container.clientWidth / container.clientHeight;
+        if (!camera || !renderer) {
+            return;
+        }
+
+        const largura = container.clientWidth;
+        const altura = container.clientHeight;
+
+        if (largura === 0 || altura === 0) {
+            return;
+        }
+
+        camera.aspect = largura / altura;
 
         camera.updateProjectionMatrix();
 
         renderer.setSize(
-            container.clientWidth,
-            container.clientHeight
+            largura,
+            altura
         );
-
     });
+
+    // =====================================================
+    // LOOP DE RENDERIZAÇÃO
+    // =====================================================
 
     function animar() {
 
         requestAnimationFrame(animar);
 
-        renderer.render(scene, camera);
-
+        renderer.render(
+            scene,
+            camera
+        );
     }
 
     animar();
-
 }
 
-// ==========================================
-// T-POSE → A-POSE
-// ==========================================
-function aplicarPoseProvador(avatar) {
+// =========================================================
+// CONTROLES DE VISUALIZAÇÃO DO ESPELHO
+// =========================================================
 
-    avatar.traverse((obj) => {
+document.querySelectorAll(".btn-visao").forEach(botao => {
 
-        if (!obj.isBone) return;
+    botao.addEventListener("click", function () {
 
-        switch (obj.name) {
+        const visao = this.dataset.visao;
 
-            case "LeftArm":
-                obj.rotation.x -= 0.95;
-                break;
+        // Atualiza botão ativo
+        document
+            .querySelectorAll(".btn-visao")
+            .forEach(btn => btn.classList.remove("ativo"));
 
-            case "RightArm":
-                obj.rotation.x -= 0.95;
-                break;
+        this.classList.add("ativo");
+
+        // Aguarda os modelos carregarem
+        if (!grupoProvador) {
+            return;
+        }
+
+        if (visao === "frente") {
+
+            grupoProvador.rotation.y = 0;
+
+        }
+
+        if (visao === "lateral") {
+
+            grupoProvador.rotation.y = Math.PI / 2;
+
+        }
+
+        if (visao === "costas") {
+
+            grupoProvador.rotation.y = Math.PI;
 
         }
 
     });
 
-}
+});
 
-// ==========================================
-// APLICAR PESO CORPORAL AO AVATAR
-// ==========================================
-function aplicarPesoAvatar(altura, peso, imc) {
-
-    console.log("APLICANDO PESO NO AVATAR:", {
-        altura,
-        peso,
-        imc
-    });
-
-    if (!avatar) {
-        console.error("Avatar ainda não existe!");
-        return;
-    }
-
-
-    if (!avatar) return;
-
-    // ------------------------------------------
-    // Normalização do IMC
-    // ------------------------------------------
-    // IMC abaixo de 18.5  -> corpo mais fino
-    // 18.5 - 24.9         -> normal
-    // 25 - 29.9           -> aumento moderado
-    // 30+                 -> aumento maior
-
-    let fatorPeso = THREE.MathUtils.clamp(
-        (imc - 18) / 17,
-        0,
-        1
-    );
-
-    avatar.traverse((obj) => {
-
-        if (!obj.isMesh) return;
-
-        if (!obj.morphTargetDictionary) return;
-
-        if (!obj.morphTargetInfluences) return;
-
-        const morphs = obj.morphTargetDictionary;
-        const influences = obj.morphTargetInfluences;
-
-        // ------------------------------------------
-        // FUNÇÃO AUXILIAR
-        // ------------------------------------------
-        function aplicarMorph(nome, valor) {
-
-            const indice = morphs[nome];
-
-            if (indice === undefined) return;
-
-            influences[indice] = THREE.MathUtils.clamp(
-                valor,
-                0,
-                1
-            );
-        }
-
-        // ------------------------------------------
-        // LIMPAR MORPHS RELACIONADOS AO PESO
-        // ------------------------------------------
-
-        aplicarMorph("bellyBigger", 0);
-        aplicarMorph("bellySmaller", 0);
-        aplicarMorph("bellySoft", 0);
-
-        aplicarMorph("waistWider", 0);
-        aplicarMorph("waistNarrower", 0);
-
-        aplicarMorph("torsoLatsWider", 0);
-        aplicarMorph("torsoLatsNarrower", 0);
-
-        aplicarMorph("torsoUnderbustWider", 0);
-        aplicarMorph("torsoUnderbustNarrower", 0);
-
-        // ------------------------------------------
-        // BARRIGA
-        // ------------------------------------------
-
-        const barriga = fatorPeso * 1.00;
-
-        aplicarMorph(
-            "bellyBigger",
-            barriga
-        );
-
-        // ------------------------------------------
-        // MACIEZ DA BARRIGA
-        // ------------------------------------------
-
-        const maciez = fatorPeso * 0.80;
-
-        aplicarMorph(
-            "bellySoft",
-            maciez
-        );
-
-        // ------------------------------------------
-        // CINTURA
-        // ------------------------------------------
-
-        const cintura = fatorPeso * 0.70;
-
-        aplicarMorph(
-            "waistWider",
-            cintura
-        );
-
-        // ------------------------------------------
-        // LATERAIS DO TRONCO
-        // ------------------------------------------
-
-        const laterais = fatorPeso * 0.55;
-
-        aplicarMorph(
-            "torsoLatsWider",
-            laterais
-        );
-
-        // ------------------------------------------
-        // PARTE INFERIOR DO TÓRAX
-        // ------------------------------------------
-
-        const toraxInferior = fatorPeso * 0.45;
-
-        aplicarMorph(
-            "torsoUnderbustWider",
-            toraxInferior
-        );
-
-    });
-
-    console.log(
-        "Peso aplicado ao avatar:",
-        {
-            altura,
-            peso,
-            imc: imc.toFixed(2),
-            fatorPeso: fatorPeso.toFixed(2)
-        }
-    );
-}
-
-window.aplicarPesoAvatar = aplicarPesoAvatar;
-
-// ==========================================
-// Ligar às bolinhas
-// ==========================================
-function ligarCoresPele() {
-
-    document
-        .querySelectorAll(".cor-avatar")
-        .forEach(botao => {
-
-            botao.addEventListener("click", () => {
-
-                document
-                    .querySelectorAll(".cor-avatar")
-                    .forEach(b => b.classList.remove("ativo"));
-
-                botao.classList.add("ativo");
-
-                alterarTomPele(botao.dataset.cor);
-
-            });
-
-        });
-
-}
-
+// Disponibiliza a função para o provador.
 window.inicializarAvatar = inicializarAvatar;

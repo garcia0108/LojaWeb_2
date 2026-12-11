@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const imagemProvadorVirtual = document.getElementById('imagemProvadorVirtual');
 
     const btnFecharCadastro = document.getElementById("btnFecharCadastro");
+
+
     
  // ---------------------------------------------------------
 // FUNÇÃO: obter imagem da cor atualmente selecionada
@@ -157,6 +159,38 @@ const dadosProvador = {
 };
 
 window.dadosProvador = dadosProvador;
+
+// =========================================================
+// ATUALIZA MEDIDAS NO ESPELHO INTELIGENTE
+// =========================================================
+
+function atualizarMedidasEspelho() {
+
+    if (!window.dadosProvador) {
+        return;
+    }
+
+    const dados = window.dadosProvador;
+
+    const valorTorax = document.getElementById("valorTorax");
+    const valorCintura = document.getElementById("valorCintura");
+    const valorQuadril = document.getElementById("valorQuadril");
+
+    if (valorTorax) {
+        valorTorax.textContent =
+            dados.torax ? `${dados.torax} cm` : "—";
+    }
+
+    if (valorCintura) {
+        valorCintura.textContent =
+            dados.cintura ? `${dados.cintura} cm` : "—";
+    }
+
+    if (valorQuadril) {
+        valorQuadril.textContent =
+            dados.quadril ? `${dados.quadril} cm` : "—";
+    }
+}
 
 console.log("Dados do provador inicializados:", dadosProvador);
 
@@ -336,6 +370,10 @@ btnProximo?.addEventListener("click", () => {
 
     window.inicializarAvatar?.();
 
+    console.log("DADOS DO PROVADOR AO ABRIR ESPELHO:", window.dadosProvador);
+
+    atualizarMedidasEspelho();
+
 });
 
 // ==========================================
@@ -357,6 +395,214 @@ document
 ?.addEventListener("click",()=>{
 
     modalAvatar.classList.remove("ativo");
+
+});
+
+// ==========================================
+// EDITAR MEDIDAS
+// Abrir e carregar medidas salvas
+// ==========================================
+
+const btnEditarMedidas =
+    document.getElementById("btnEditarMedidas");
+
+const modalMedidas =
+    document.getElementById("modalMedidas");
+
+
+btnEditarMedidas?.addEventListener("click", async () => {
+
+    if (!modalMedidas) {
+
+        console.warn(
+            "Modal de medidas não encontrado."
+        );
+
+        return;
+    }
+
+
+    // -----------------------------------------
+    // FECHA O ESPELHO INTELIGENTE
+    // -----------------------------------------
+
+    modalAvatar?.classList.remove("ativo");
+
+
+    // -----------------------------------------
+    // ABRE MINHAS MEDIDAS
+    // -----------------------------------------
+
+    modalMedidas.classList.add("ativo");
+
+    modalMedidas.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+
+    // -----------------------------------------
+    // BUSCAR MEDIDAS SALVAS
+    // -----------------------------------------
+
+    try {
+
+        const resposta = await fetch(
+            "/MinhaConta/ObterMedidas",
+            {
+                method: "GET"
+            }
+        );
+
+
+        if (!resposta.ok) {
+
+            console.warn(
+                "Não foi possível carregar as medidas."
+            );
+
+            return;
+        }
+
+
+        const resultado =
+            await resposta.json();
+
+
+        console.log(
+            "MEDIDAS RECEBIDAS DO BANCO:",
+            resultado
+        );
+
+
+        // -----------------------------------------
+        // CLIENTE AINDA NÃO POSSUI MEDIDAS
+        // -----------------------------------------
+
+        if (
+            !resultado.sucesso ||
+            !resultado.possuiMedidas
+        ) {
+
+            return;
+        }
+
+
+        const medidas =
+            resultado.medidas;
+
+
+        // -----------------------------------------
+        // MAPA DAS MEDIDAS
+        // -----------------------------------------
+
+        const mapa = {
+
+            torax: "Torax",
+            cintura: "Cintura",
+            quadril: "Quadril",
+            pescoco: "Pescoco",
+            ombro: "Ombro",
+            braco: "Braco",
+            punho: "Punho",
+            entrepernas: "Entrepernas"
+
+        };
+
+
+        // -----------------------------------------
+        // ATUALIZAR SLIDERS E CAMPOS
+        // -----------------------------------------
+
+        Object.keys(mapa).forEach(
+            function (propriedade) {
+
+                const nome =
+                    mapa[propriedade];
+
+                const slider =
+                    document.getElementById(
+                        "slider" + nome
+                    );
+
+                const campo =
+                    document.getElementById(
+                        "input" + nome
+                    );
+
+                const valor =
+                    Number(medidas[propriedade]);
+
+
+                if (!slider || !campo) {
+                    return;
+                }
+
+
+                if (!Number.isFinite(valor)) {
+                    return;
+                }
+
+
+                // Atualiza slider
+                slider.value = valor;
+
+                // Atualiza campo
+                campo.value = valor;
+
+
+                // Atualiza memória do provador
+                if (window.dadosProvador) {
+
+                    window.dadosProvador[
+                        propriedade
+                    ] = valor;
+
+                }
+
+            }
+        );
+
+
+        console.log(
+            "SLIDERS ATUALIZADOS COM AS MEDIDAS SALVAS."
+        );
+
+    }
+    catch (erro) {
+
+        console.error(
+            "Erro ao carregar medidas:",
+            erro
+        );
+
+    }
+
+});
+
+// ==========================================
+// MINHAS MEDIDAS - REINICIAR
+// Voltar para "Seus dados"
+// ==========================================
+
+const btnReiniciarMedidas =
+    document.getElementById("btnReiniciarMedidas");
+
+btnReiniciarMedidas?.addEventListener("click", function () {
+
+    // Fecha o modal de medidas
+    modalMedidas?.classList.remove("ativo");
+
+    modalMedidas?.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    // Fecha o Espelho Inteligente
+    modalAvatar?.classList.remove("ativo");
+
+    // Abre novamente o cadastro inicial
+    modalCadastro?.classList.add("ativo");
 
 });
 
@@ -506,113 +752,3 @@ document
 .getElementById("menosQuadril")
 ?.addEventListener("click",()=>alterarSlider("quadrilSlider",-5));
 
-// ==========================================
-// Criar o visualizador Three.js
-// AVATAR MESHY
-// ==========================================
-
-
-/*let cenaAvatar;
-let cameraAvatar;
-let rendererAvatar;
-let avatarMesh;
-
-function inicializarAvatar(){
-
-    const container =
-    document.getElementById("avatar3DContainer");
-
-    if(!container || rendererAvatar)return;
-
-    cenaAvatar =
-    new THREE.Scene();
-
-    cameraAvatar =
-    new THREE.PerspectiveCamera(
-
-        35,
-
-        container.clientWidth/container.clientHeight,
-
-        0.1,
-
-        100
-
-    );
-
-    cameraAvatar.position.set(0,1.2,3);
-
-    rendererAvatar =
-    new THREE.WebGLRenderer({
-
-        antialias:true,
-        alpha:true
-
-    });
-
-    rendererAvatar.setSize(
-
-        container.clientWidth,
-
-        container.clientHeight
-
-    );
-
-    rendererAvatar.setPixelRatio(window.devicePixelRatio);
-
-    container.appendChild(rendererAvatar.domElement);
-
-    const luzPrincipal =
-    new THREE.DirectionalLight(0xffffff,2);
-
-    luzPrincipal.position.set(2,4,3);
-
-    cenaAvatar.add(luzPrincipal);
-
-    cenaAvatar.add(
-
-        new THREE.AmbientLight(0xffffff,1.5)
-
-    );
-
-    const loader =
-    new GLTFLoader();
-
-    loader.load(
-
-        "/assets/avatar/avatar-masculino.glb",
-
-        function(gltf){
-
-            avatarMesh =
-            gltf.scene;
-
-            avatarMesh.scale.set(1.25,1.25,1.25);
-
-            avatarMesh.position.set(0,-1.1,0);
-
-            avatarMesh.rotation.y=-0.28;
-
-            cenaAvatar.add(avatarMesh);
-
-        }
-
-    );
-
-    function animar(){
-
-        requestAnimationFrame(animar);
-
-        rendererAvatar.render(
-
-            cenaAvatar,
-
-            cameraAvatar
-
-        );
-
-    }
-
-    animar();
-
-}*/

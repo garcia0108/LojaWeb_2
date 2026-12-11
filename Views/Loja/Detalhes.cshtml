@@ -795,6 +795,7 @@
     -->
  <partial name="Provador/ModalCadastro" model="Model" /> 
  <partial name="Provador/ModalAvatar" model="Model"/>
+ <partial name="Provador/ModalMedidas" />
 
 @section Scripts {
 
@@ -829,6 +830,15 @@
     <script type="module"
         src="~/js/provador/avatar-3d.js"
         asp-append-version="true"></script>
+
+  <!--
+    =========================================================
+    Carregar o AVATAR em Minhas Medidas
+   =========================================================
+    -->
+    <script type="module"
+        src="~/js/provador/medidas-3d.js"
+        asp-append-version="true"></script>
     <script>
 
         
@@ -847,6 +857,7 @@
                             })
                     )
                     );
+
 
       const imagensPorCor = @Html.Raw(
     System.Text.Json.JsonSerializer.Serialize(
@@ -962,6 +973,7 @@
             return cores[cor] ?? "#cccccc";
 }
 
+window.obterCorVisual = obterCorVisual;
 
         // =========================================================
         // APLICAR CORES NOS CÍRCULOS
@@ -1152,7 +1164,7 @@
                 "M",
                 "G",
                 "GG",
-                "XG"
+                "XGG"
                 
             ];
 
@@ -1258,6 +1270,11 @@
 
                         corSelecionada =
                             this.dataset.cor;
+
+                             // Atualiza a polo 3D imediatamente
+                        if (window.aplicarCorPolo) {
+                            window.aplicarCorPolo(corSelecionada);
+                        }
 
                         tamanhoSelecionado =
                             null;

@@ -1,0 +1,1918 @@
+﻿@*
+    ============================================================
+    MODAL - MINHAS MEDIDAS
+    ============================================================
+*@
+@using System.Linq
+@using System.Text.Json
+
+
+<div id="modalMedidas"
+     class="modal-medidas-overlay"
+     aria-hidden="true">
+
+    @Html.AntiForgeryToken()
+
+    <div class="modal-medidas">
+
+        <!-- ====================================================
+             BOTÃO FECHAR
+        ===================================================== -->
+
+        <button type="button"
+                id="btnFecharMedidas"
+                class="modal-medidas-fechar"
+                aria-label="Fechar">
+
+            <i class="bi bi-x-lg"></i>
+
+        </button>
+
+
+        <!-- ====================================================
+             ÁREA ESQUERDA
+             DEMONSTRAÇÃO DA MEDIDA
+        ===================================================== -->
+
+        <div class="medidas-visual">
+
+            <div id="medidas3DContainer"
+                 class="medidas-3d-container">
+
+                <canvas id="medidas3DCanvas"></canvas>
+
+                <div id="medidas3DCarregando"
+                     class="medidas-3d-carregando">
+
+                    Carregando...
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 INFORMAÇÃO DA MEDIDA
+            ================================================== -->
+
+            <div class="medidas-instrucao">
+
+                <strong id="tituloInstrucaoMedida">
+                    Como medir o tórax
+                </strong>
+
+                <p id="textoInstrucaoMedida">
+
+                    Contorne com a fita métrica seu tórax e
+                    respire normalmente. Perceba as variações
+                    enquanto respira e registre o maior número.
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================================
+             ÁREA DIREITA
+             CONTROLES
+        ===================================================== -->
+
+        <div class="medidas-conteudo">
+
+            <!-- TÍTULO -->
+
+            <div class="medidas-cabecalho">
+
+                <h2>
+                    Minhas Medidas
+                </h2>
+
+                <p>
+                    Ajuste as medidas conforme necessário
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+                 TÓRAX
+            ================================================== -->
+
+            <div class="medida-item"
+                 data-medida="torax">
+
+                <div class="medida-label">
+
+                    <span>
+                        Tórax
+                    </span>
+
+                </div>
+
+
+                <div class="medida-controle">
+
+                    <input type="range"
+                           id="sliderTorax"
+                           class="medida-slider"
+                           min="60"
+                           max="160"
+                           step="1"
+                           value="100" />
+
+                </div>
+
+
+                <div class="medida-valor">
+
+                    <input type="number"
+                           id="inputTorax"
+                           min="60"
+                           max="160"
+                           step="1"
+                           value="100" />
+
+                    <span>
+                        cm
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 CINTURA
+            ================================================== -->
+
+            <div class="medida-item"
+                 data-medida="cintura">
+
+                <div class="medida-label">
+
+                    <span>
+                        Cintura
+                    </span>
+
+                </div>
+
+
+                <div class="medida-controle">
+
+                    <input type="range"
+                           id="sliderCintura"
+                           class="medida-slider"
+                           min="50"
+                           max="150"
+                           step="1"
+                           value="90" />
+
+                </div>
+
+
+                <div class="medida-valor">
+
+                    <input type="number"
+                           id="inputCintura"
+                           min="50"
+                           max="150"
+                           step="1"
+                           value="90" />
+
+                    <span>
+                        cm
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 VER MAIS MEDIDAS
+            ================================================== -->
+
+            <button type="button"
+                    id="btnVerMaisMedidas"
+                    class="btn-ver-mais-medidas">
+
+                Ver mais medidas
+
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+
+            <!-- =================================================
+     OUTRAS MEDIDAS
+     COMEÇAM OCULTAS
+================================================== -->
+
+            <div id="listaOutrasMedidas"
+                 class="lista-outras-medidas">
+
+                <!-- QUADRIL -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="quadril">
+
+                    <div class="medida-label">
+                        <span>Quadril</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderQuadril"
+                               class="medida-slider"
+                               min="60"
+                               max="160"
+                               step="1"
+                               value="100" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputQuadril"
+                               min="60"
+                               max="160"
+                               step="1"
+                               value="100" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PESCOÇO -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="pescoco">
+
+                    <div class="medida-label">
+                        <span>Pescoço</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderPescoco"
+                               class="medida-slider"
+                               min="25"
+                               max="60"
+                               step="1"
+                               value="40" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputPescoco"
+                               min="25"
+                               max="60"
+                               step="1"
+                               value="40" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- OMBRO -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="ombro">
+
+                    <div class="medida-label">
+                        <span>Ombro</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderOmbro"
+                               class="medida-slider"
+                               min="35"
+                               max="65"
+                               step="1"
+                               value="45" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputOmbro"
+                               min="35"
+                               max="65"
+                               step="1"
+                               value="45" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BRAÇO -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="braco">
+
+                    <div class="medida-label">
+                        <span>Braço</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderBraco"
+                               class="medida-slider"
+                               min="45"
+                               max="80"
+                               step="1"
+                               value="60" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputBraco"
+                               min="45"
+                               max="80"
+                               step="1"
+                               value="60" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PUNHO -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="punho">
+
+                    <div class="medida-label">
+                        <span>Punho</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderPunho"
+                               class="medida-slider"
+                               min="12"
+                               max="30"
+                               step="1"
+                               value="18" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputPunho"
+                               min="12"
+                               max="30"
+                               step="1"
+                               value="18" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ENTREPERNA -->
+
+                <div class="medida-item medida-extra-item"
+                     data-medida="entrepernas">
+
+                    <div class="medida-label">
+                        <span>Entrepernas</span>
+                    </div>
+
+                    <div class="medida-controle">
+
+                        <input type="range"
+                               id="sliderEntrepernas"
+                               class="medida-slider"
+                               min="60"
+                               max="100"
+                               step="1"
+                               value="80" />
+
+                    </div>
+
+                    <div class="medida-valor">
+
+                        <input type="number"
+                               id="inputEntrepernas"
+                               min="60"
+                               max="100"
+                               step="1"
+                               value="80" />
+
+                        <span>cm</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 RODAPÉ
+            ================================================== -->
+
+            <div class="medidas-acoes">
+
+                <button type="button"
+                        id="btnReiniciarMedidas"
+                        class="btn-reiniciar-medidas">
+
+                    Reiniciar
+
+                </button>
+
+
+                <button type="button"
+                        id="btnVerRecomendacao"
+                        class="btn-ver-recomendacao">
+
+                    Ver recomendação
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ============================================================
+     CSS DO MODAL
+============================================================= -->
+
+<style>
+
+    /* =========================================================
+       OVERLAY
+    ========================================================= */
+
+    .modal-medidas-overlay {
+
+        position: fixed;
+
+        inset: 0;
+
+        background: rgba(0, 0, 0, 0.58);
+
+        display: none;
+
+        align-items: center;
+
+        justify-content: center;
+
+        z-index: 9999;
+
+        padding: 20px;
+
+    }
+
+
+    .modal-medidas-overlay.ativo {
+
+        display: flex;
+
+    }
+
+
+    /* =========================================================
+       MODAL
+    ========================================================= */
+
+    .modal-medidas {
+        width: min(920px, 96vw);
+        height: min(680px, 92vh);
+        min-height: 0;
+        background: #ffffff;
+        border-radius: 2px;
+        display: grid;
+        grid-template-columns: 46% 54%;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.28);
+    }
+
+
+    /* =========================================================
+       FECHAR
+    ========================================================= */
+
+    .modal-medidas-fechar {
+
+        position: absolute;
+
+        top: 18px;
+
+        right: 18px;
+
+        width: 38px;
+
+        height: 38px;
+
+        border: none;
+
+        border-radius: 50%;
+
+        background: #f1f1f1;
+
+        color: #555;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        cursor: pointer;
+
+        z-index: 5;
+
+        transition: .2s ease;
+
+    }
+
+
+    .modal-medidas-fechar:hover {
+
+        background: #e4e4e4;
+
+        color: #111;
+
+    }
+
+
+    /* =========================================================
+       ESQUERDA
+    ========================================================= */
+
+    .medidas-visual {
+
+        background: #ffffff;
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: space-between;
+
+        min-height: 500px;
+
+    }
+
+
+    .medidas-imagem-container {
+        flex: 0 0 330px;
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        overflow: hidden;
+
+        padding: 35px 20px 0;
+
+    }
+
+    /* =========================================================
+       AVATAR 3D - MINHAS MEDIDAS
+    ========================================================= */
+
+    .medidas-3d-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 320px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+
+    #medidas3DCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+
+    .medidas-3d-carregando {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: #777;
+        pointer-events: none;
+    }
+
+    /* =========================================================
+       INSTRUÇÃO
+    ========================================================= */
+
+    .medidas-instrucao {
+        padding: 5px 25px 18px;
+
+        text-align: center;
+        min-height: 90px;
+
+    }
+
+
+    .medidas-instrucao strong {
+
+        display: block;
+
+        font-size: 14px;
+
+        color: #111;
+
+        margin-bottom: 7px;
+
+    }
+
+
+    .medidas-instrucao p {
+
+        margin: 0 auto;
+
+        max-width: 370px;
+
+        font-size: 12px;
+
+        line-height: 1.35;
+
+        color: #111;
+
+    }
+
+
+    /* =========================================================
+       DIREITA
+    ========================================================= */
+
+    .medidas-conteudo {
+        padding: 45px 45px 20px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+
+    .medidas-cabecalho {
+
+        margin-bottom: 20px;
+
+    }
+
+
+    .medidas-cabecalho h2 {
+
+        margin: 0 0 8px;
+
+        font-size: 24px;
+
+        font-weight: 700;
+
+        color: #111;
+
+    }
+
+
+    .medidas-cabecalho p {
+
+        margin: 0;
+
+        color: #666;
+
+        font-size: 16px;
+
+    }
+
+
+    /* =========================================================
+       MEDIDA
+    ========================================================= */
+
+    .medida-item {
+
+        display: grid;
+
+        grid-template-columns: 70px 1fr 78px;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-bottom: 13px;
+
+    }
+
+
+    .medida-label {
+
+        font-size: 14px;
+
+        color: #333;
+
+    }
+
+
+    .medida-controle {
+
+        position: relative;
+
+    }
+
+
+    .medida-slider {
+
+        width: 100%;
+
+        appearance: none;
+
+        height: 6px;
+
+        border-radius: 10px;
+
+        background: #dedede;
+
+        outline: none;
+
+        cursor: pointer;
+
+    }
+
+
+    .medida-slider::-webkit-slider-thumb {
+
+        appearance: none;
+
+        width: 21px;
+
+        height: 21px;
+
+        border-radius: 50%;
+
+        background: #ffffff;
+
+        border: 3px solid #333;
+
+        cursor: pointer;
+
+    }
+
+
+    .medida-slider::-moz-range-thumb {
+
+        width: 21px;
+
+        height: 21px;
+
+        border-radius: 50%;
+
+        background: #ffffff;
+
+        border: 3px solid #333;
+
+        cursor: pointer;
+
+    }
+
+
+    .medida-valor {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 4px;
+
+    }
+
+
+    .medida-valor input {
+
+        width: 56px;
+
+        height: 32px;
+
+        border: 1px solid #777;
+
+        border-radius: 3px;
+
+        text-align: center;
+
+        font-size: 18px;
+
+        color: #111;
+
+        padding: 2px;
+
+    }
+
+
+    .medida-valor span {
+
+        font-size: 12px;
+
+        color: #333;
+
+    }
+
+
+    /* =========================================================
+       VER MAIS
+    ========================================================= */
+
+    .btn-ver-mais-medidas {
+        align-self: center;
+        margin-top: 18px;
+        background: none;
+        border: none;
+        border-bottom: 1px solid #555;
+        color: #555;
+        font-size: 14px;
+        padding: 3px 0;
+        cursor: pointer;
+    }
+
+
+    .btn-ver-mais-medidas:hover {
+
+        color: #111;
+
+        border-color: #111;
+
+    }
+
+
+    /* =========================================================
+       OUTRAS MEDIDAS
+    ========================================================= */
+    .lista-outras-medidas {
+        display: none;
+        margin-top: 15px;
+    }
+
+        .lista-outras-medidas.ativo {
+            display: flex;
+            flex-direction: column;
+        }
+
+    .medida-extra-item {
+        margin-bottom: 13px;
+    }
+
+
+    /* =========================================================
+       AÇÕES
+    ========================================================= */
+
+    .medidas-acoes {
+
+        margin-top: auto;
+
+        padding-top: 28px;
+
+        display: flex;
+
+        justify-content: flex-end;
+
+        gap: 12px;
+
+    }
+
+
+    .btn-reiniciar-medidas,
+    .btn-ver-recomendacao {
+
+        min-width: 130px;
+
+        height: 42px;
+
+        border-radius: 4px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: .2s ease;
+
+    }
+
+
+    .btn-reiniciar-medidas {
+
+        border: none;
+
+        background: #e8e8e8;
+
+        color: #222;
+
+    }
+
+
+    .btn-reiniciar-medidas:hover {
+
+        background: #dcdcdc;
+
+    }
+
+
+    .btn-ver-recomendacao {
+
+        border: none;
+
+        background: #111;
+
+        color: #fff;
+
+        padding: 0 18px;
+
+    }
+
+
+    .btn-ver-recomendacao:hover {
+
+        background: #2b2b2b;
+
+    }
+
+
+    /* =========================================================
+       RESPONSIVO
+    ========================================================= */
+
+    @@media (max-width: 760px) {
+
+        .modal-medidas {
+
+            grid-template-columns: 1fr;
+
+            max-height: 94vh;
+
+            overflow-y: auto;
+
+        }
+
+
+        .medidas-visual {
+
+            min-height: 330px;
+
+        }
+
+
+        .medidas-imagem-container {
+
+            padding-top: 20px;
+
+        }
+
+
+        .manequim-medidas {
+
+            transform: scale(.78);
+
+            margin: -30px 0;
+
+        }
+
+
+        .medidas-conteudo {
+
+            padding: 30px 25px 25px;
+
+        }
+
+
+        .btn-ver-mais-medidas {
+
+            margin-top: 30px;
+
+        }
+
+    }
+
+</style>
+
+
+<script>
+    // ==========================================
+    // MINHAS MEDIDAS - VER MAIS
+    // ==========================================
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const btnVerMaisMedidas =
+            document.getElementById("btnVerMaisMedidas");
+
+        const listaOutrasMedidas =
+            document.getElementById("listaOutrasMedidas");
+
+        if (!btnVerMaisMedidas || !listaOutrasMedidas) {
+            return;
+        }
+
+        btnVerMaisMedidas.addEventListener("click", function () {
+
+            // Mostra as medidas extras
+            listaOutrasMedidas.classList.add("ativo");
+
+            // Esconde o botão
+            btnVerMaisMedidas.style.display = "none";
+
+        });
+
+    });
+
+    // ==========================================
+    // Fechar
+    // ==========================================
+    const btnFecharMedidas = document.getElementById("btnFecharMedidas");
+
+    document
+        .getElementById("btnFecharMedidas")
+        ?.addEventListener("click", () => {
+
+            modalMedidas.classList.remove("ativo");
+
+        });
+
+   
+        // =========================================================
+        // MINHAS MEDIDAS
+        // SINCRONIZA SLIDER <-> CAMPO NUMÉRICO
+        // =========================================================
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const medidas = [
+                "Torax",
+                "Cintura",
+                "Quadril",
+                "Pescoco",
+                "Ombro",
+                "Braco",
+                "Punho",
+                "Entrepernas"
+            ];
+
+            medidas.forEach(function (nome) {
+
+                const slider =
+                    document.getElementById("slider" + nome);
+
+                const campo =
+                    document.getElementById("input" + nome);
+
+                if (!slider || !campo) {
+                    return;
+                }
+
+                // -----------------------------------------
+                // SLIDER -> CAMPO
+                // -----------------------------------------
+
+                slider.addEventListener("input", function () {
+
+                    campo.value = slider.value;
+
+                    atualizarDadoProvador(nome, slider.value);
+
+                });
+
+                // -----------------------------------------
+                // CAMPO -> SLIDER
+                // -----------------------------------------
+
+                campo.addEventListener("input", function () {
+
+                    if (campo.value === "") {
+                        return;
+                    }
+
+                    let valor =
+                        Number(campo.value);
+
+                    const minimo =
+                        Number(slider.min);
+
+                    const maximo =
+                        Number(slider.max);
+
+                    if (valor < minimo) {
+                        valor = minimo;
+                    }
+
+                    if (valor > maximo) {
+                        valor = maximo;
+                    }
+
+                    slider.value = valor;
+                    campo.value = valor;
+
+                    atualizarDadoProvador(nome, valor);
+
+                });
+
+                // -----------------------------------------
+                // AO SAIR DO CAMPO
+                // GARANTE UM VALOR VÁLIDO
+                // -----------------------------------------
+
+                campo.addEventListener("blur", function () {
+
+                    let valor =
+                        Number(campo.value);
+
+                    const minimo =
+                        Number(slider.min);
+
+                    const maximo =
+                        Number(slider.max);
+
+                    if (!valor || valor < minimo) {
+                        valor = minimo;
+                    }
+
+                    if (valor > maximo) {
+                        valor = maximo;
+                    }
+
+                    slider.value = valor;
+                    campo.value = valor;
+
+                    atualizarDadoProvador(nome, valor);
+
+                });
+
+            });
+
+
+            // =====================================================
+            // ATUALIZAR DADOS DO PROVADOR
+            // =====================================================
+
+            function atualizarDadoProvador(nome, valor) {
+
+                if (!window.dadosProvador) {
+                    return;
+                }
+
+                const mapa = {
+
+                    Torax: "torax",
+                    Cintura: "cintura",
+                    Quadril: "quadril",
+                    Pescoco: "pescoco",
+                    Ombro: "ombro",
+                    Braco: "braco",
+                    Punho: "punho",
+                    Entrepernas: "entrepernas"
+
+                };
+
+                const propriedade =
+                    mapa[nome];
+
+                if (!propriedade) {
+                    return;
+                }
+
+                window.dadosProvador[propriedade] =
+                    Number(valor);
+
+                console.log(
+                    "Medida atualizada:",
+                    propriedade,
+                    window.dadosProvador[propriedade],
+                    "cm"
+                );
+
+            }
+
+        });
+
+            // =========================================================
+            // MODELAGEM DO PRODUTO
+            // =========================================================
+
+     const medidasModelagem = @Html.Raw(
+        System.Text.Json.JsonSerializer.Serialize(
+            ((IEnumerable<LojaWeb_2.Models.MedidaModelagem>?)
+                (Model.Modelagem?.Medidas))
+            ?.Select(m => new
+            {
+                tamanho = m.Tamanho,
+                torax = m.Torax,
+                comprimento = m.Comprimento,
+                barra = m.Barra,
+                ombro = m.Ombro,
+                comprimentoManga = m.ComprimentoManga,
+                aberturaManga = m.AberturaManga
+            }) ?? Enumerable.Empty<object>()
+        )
+    );
+
+    console.log("MEDIDAS DA MODELAGEM:", medidasModelagem);
+
+ // =========================================================
+// ALGORITMO DE RECOMENDAÇÃO DE TAMANHO
+// =========================================================
+
+function calcularTamanhoRecomendado() {
+
+    if (!window.dadosProvador || !medidasModelagem?.length) {
+
+        console.warn("Dados insuficientes para recomendar tamanho.");
+
+        return null;
+
+    }
+
+    const toraxCorporal = Number(
+        window.dadosProvador.torax || 0
+    );
+
+    if (toraxCorporal <= 0) {
+
+        console.warn("Medida do tórax inválida.");
+
+        return null;
+
+    }
+
+    // =========================================================
+    // CONFIGURAÇÃO DO AJUSTE IDEAL
+    // =========================================================
+
+    const folgaIdealTorax = 10;
+
+    // =========================================================
+    // ANALISAR TODOS OS TAMANHOS
+    // =========================================================
+
+    const resultados = medidasModelagem.map(function (medida) {
+
+        // -----------------------------------------------------
+        // TÓRAX
+        // -----------------------------------------------------
+
+        const larguraTorax = Number(
+            medida.torax || 0
+        );
+
+        // Largura da peça -> circunferência aproximada
+
+        const toraxRoupa = larguraTorax * 2;
+
+        // Folga entre roupa e corpo
+
+        const folgaTorax =
+            toraxRoupa - toraxCorporal;
+
+        // Diferença em relação à folga ideal
+
+        const diferencaFolgaTorax = Math.abs(
+            folgaTorax - folgaIdealTorax
+        );
+
+        // -----------------------------------------------------
+        // PONTUAÇÃO
+        // -----------------------------------------------------
+
+        // A recomendação utiliza somente o tórax
+
+        const pontuacaoTorax =
+            diferencaFolgaTorax;
+
+        const pontuacao =
+            pontuacaoTorax;
+
+        // -----------------------------------------------------
+        // CLASSIFICAÇÃO DO AJUSTE
+        // -----------------------------------------------------
+
+        let classificacao;
+
+        if (folgaTorax < 0) {
+
+            classificacao = "Apertado";
+
+        } else if (folgaTorax < 6) {
+
+            classificacao = "Justo";
+
+        } else if (folgaTorax <= 16) {
+
+            classificacao = "Confortável";
+
+        } else {
+
+            classificacao = "Largo";
+
+        }
+
+        // -----------------------------------------------------
+        // RETORNO DO TAMANHO ANALISADO
+        // -----------------------------------------------------
+
+        return {
+
+            tamanho: medida.tamanho,
+
+            toraxRoupa: toraxRoupa,
+
+            toraxCorporal: toraxCorporal,
+
+            folgaTorax: folgaTorax,
+
+            diferencaFolgaTorax: diferencaFolgaTorax,
+
+            // Ombros mantidos apenas como referência
+            // Não participam da recomendação
+
+            ombroRoupa: Number(medida.ombro || 0),
+
+            ombroCorporal: Number(
+                window.dadosProvador.ombro || 0
+            ),
+
+            folgaOmbro: null,
+
+            diferencaOmbro: null,
+
+            pontuacaoTorax: pontuacaoTorax,
+
+            pontuacaoOmbro: 0,
+
+            pontuacao: pontuacao,
+
+            classificacao: classificacao
+
+        };
+
+    });
+
+    // =========================================================
+    // ORDENAR DO MELHOR PARA O PIOR
+    // =========================================================
+
+    resultados.sort(function (a, b) {
+
+        return a.pontuacao - b.pontuacao;
+
+    });
+
+    // =========================================================
+    // TAMANHO RECOMENDADO
+    // =========================================================
+
+    const recomendado = resultados[0];
+
+    console.log(
+        "RESULTADO DA RECOMENDAÇÃO:",
+        resultados
+    );
+
+    console.log(
+        "TAMANHO RECOMENDADO:",
+        recomendado
+    );
+
+    // =========================================================
+    // RETORNO
+    // =========================================================
+
+    return {
+
+        recomendado: recomendado,
+
+        tamanhos: resultados
+
+    };
+
+}
+// =========================================================
+// ATUALIZAR RESULTADO VISUAL DO ESPELHO DE AJUSTE
+// =========================================================
+
+function atualizarResultadoEspelho(resultado) {
+
+    if (!resultado || !resultado.recomendado) {
+        console.warn("Não foi possível atualizar o espelho.");
+        return;
+    }
+
+    const recomendado = resultado.recomendado;
+    const dados = window.dadosProvador || {};
+
+    // -----------------------------------------
+    // TAMANHO RECOMENDADO
+    // -----------------------------------------
+
+    const tamanhoElement =
+        document.getElementById("tamanhoRecomendado");
+
+    const descricaoElement =
+        document.getElementById("descricaoTamanho");
+
+    if (tamanhoElement) {
+        tamanhoElement.textContent = recomendado.tamanho;
+    }
+
+    if (descricaoElement) {
+        descricaoElement.textContent =
+            "Ajuste " + recomendado.classificacao.toLowerCase();
+    }
+
+    // -----------------------------------------
+    // TÓRAX
+    // -----------------------------------------
+
+    const valorTorax =
+        document.getElementById("valorTorax");
+
+    const statusTorax =
+        document.getElementById("statusTorax");
+
+    const detalheTorax =
+        document.getElementById("detalheTorax");
+
+    if (valorTorax) {
+        valorTorax.textContent =
+            Number(dados.torax || 0) + " cm";
+    }
+
+    if (statusTorax) {
+        statusTorax.textContent =
+            recomendado.classificacao;
+    }
+
+    if (detalheTorax) {
+
+        const folga = recomendado.folgaTorax;
+
+        detalheTorax.textContent =
+            "Folga: " +
+            (folga > 0 ? "+" : "") +
+            folga +
+            " cm";
+    }
+
+    // -----------------------------------------
+    // CINTURA
+    // -----------------------------------------
+
+    const valorCintura =
+        document.getElementById("valorCintura");
+
+    const statusCintura =
+        document.getElementById("statusCintura");
+
+    const detalheCintura =
+        document.getElementById("detalheCintura");
+
+    if (valorCintura) {
+        valorCintura.textContent =
+            Number(dados.cintura || 0) + " cm";
+    }
+
+    if (statusCintura) {
+        statusCintura.textContent =
+            "Sem comparação";
+    }
+
+    if (detalheCintura) {
+        detalheCintura.textContent =
+            "Medida corporal";
+    }
+
+    // -----------------------------------------
+    // QUADRIL
+    // -----------------------------------------
+
+    const valorQuadril =
+        document.getElementById("valorQuadril");
+
+    const statusQuadril =
+        document.getElementById("statusQuadril");
+
+    const detalheQuadril =
+        document.getElementById("detalheQuadril");
+
+    if (valorQuadril) {
+        valorQuadril.textContent =
+            Number(dados.quadril || 0) + " cm";
+    }
+
+    if (statusQuadril) {
+        statusQuadril.textContent =
+            "Sem comparação";
+    }
+
+    if (detalheQuadril) {
+        detalheQuadril.textContent =
+            "Medida corporal";
+    }
+
+    // -----------------------------------------
+    // CONFIRMAÇÃO NO CONSOLE
+    // -----------------------------------------
+
+    console.log(
+        "ESPELHO DE AJUSTE ATUALIZADO:",
+        recomendado.tamanho
+    );
+}
+
+    // =========================================================
+    // SALVAR MEDIDAS E IR PARA RECOMENDAÇÃO
+    // =========================================================
+
+    const btnVerRecomendacao =
+        document.getElementById("btnVerRecomendacao");
+
+    btnVerRecomendacao?.addEventListener("click", async function () {
+
+        if (!window.dadosProvador) {
+
+            alert("Não foi possível localizar os dados das medidas.");
+            return;
+
+        }
+     
+        const medidas = {
+
+            Pescoco:
+                Number(window.dadosProvador.pescoco || 0),
+
+            Torax:
+                Number(window.dadosProvador.torax || 0),
+
+            Ombro:
+                Number(window.dadosProvador.ombro || 0),
+
+            Braco:
+                Number(window.dadosProvador.braco || 0),
+
+            Punho:
+                Number(window.dadosProvador.punho || 0),
+
+            Cintura:
+                Number(window.dadosProvador.cintura || 0),
+
+            Quadril:
+                Number(window.dadosProvador.quadril || 0),
+
+            Entrepernas:
+                Number(window.dadosProvador.entrepernas || 0)
+
+        };
+
+
+        console.log(
+            "MEDIDAS ENVIADAS AO SERVIDOR:",
+            medidas
+        );
+
+
+        const token =
+            document.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            )?.value;
+
+
+        try {
+
+            btnVerRecomendacao.disabled = true;
+
+            btnVerRecomendacao.textContent =
+                "Salvando...";
+
+
+            const resposta = await fetch(
+                "/MinhaConta/SalvarMedidas",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": token
+                    },
+
+                    body: JSON.stringify(medidas)
+                }
+            );
+
+
+            const tipoConteudo =
+                resposta.headers.get("content-type") || "";
+
+            if (!tipoConteudo.includes("application/json")) {
+
+                console.error(
+                    "O servidor retornou:",
+                    resposta.status,
+                    tipoConteudo
+                );
+
+                throw new Error(
+                    "É necessário estar conectado como cliente para salvar suas medidas."
+                );
+            }
+
+            const resultado =
+                await resposta.json();
+
+
+            console.log(
+                resultado.mensagem
+            );
+
+            // ==========================================
+            // CALCULAR TAMANHO RECOMENDADO
+            // ==========================================
+
+            const resultadoTamanho = calcularTamanhoRecomendado();
+
+            if (resultadoTamanho) {
+
+                // Salva o resultado globalmente
+                window.resultadoTamanhoProvador = resultadoTamanho;
+
+                console.log(
+                    "TAMANHO RECOMENDADO:",
+                    resultadoTamanho.recomendado.tamanho
+                );
+
+                console.log(
+                    "COMPARAÇÃO DE TODOS OS TAMANHOS:",
+                    resultadoTamanho.tamanhos
+                );
+
+            }
+
+            // -----------------------------------------
+            // FECHA MINHAS MEDIDAS
+            // -----------------------------------------
+
+            modalMedidas?.classList.remove("ativo");
+
+
+            // -----------------------------------------
+            // VOLTA O MODAL AO ESTADO INICIAL
+            // -----------------------------------------
+
+            listaOutrasMedidas?.classList.remove("ativo");
+
+            if (btnVerMaisMedidas) {
+
+                btnVerMaisMedidas.style.display =
+                    "inline-block";
+
+            }
+
+
+            // -----------------------------------------
+            // ABRE O ESPELHO / RECOMENDAÇÃO
+            // -----------------------------------------
+
+            modalAvatar?.classList.add("ativo");
+
+            // -----------------------------------------
+            // ATUALIZA RESULTADO DO TAMANHO
+            // -----------------------------------------
+
+            if (resultadoTamanho) {
+
+                atualizarResultadoEspelho(resultadoTamanho);
+
+            }
+
+            // -----------------------------------------
+            // ATUALIZA MEDIDAS DO AVATAR
+            // -----------------------------------------
+
+            if (typeof atualizarMedidasEspelho === "function") {
+
+                atualizarMedidasEspelho();
+
+            }
+
+
+        }
+        catch (erro) {
+
+            console.error(
+                "Erro ao salvar medidas:",
+                erro
+            );
+
+            alert(
+                erro.message ||
+                "Erro ao salvar suas medidas."
+            );
+
+        }
+        finally {
+
+            btnVerRecomendacao.disabled = false;
+
+            btnVerRecomendacao.textContent =
+                "Ver recomendação";
+
+        }
+
+    });
+
+        // =========================================================
+        // DEMONSTRAÇÃO DAS MEDIDAS
+        // HOVER / TOQUE
+        // =========================================================
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const titulo =
+                document.getElementById(
+                    "tituloInstrucaoMedida"
+                );
+
+            const texto =
+                document.getElementById(
+                    "textoInstrucaoMedida"
+                );
+
+            if (!titulo || !texto) {
+                return;
+            }
+
+
+            const instrucoes = {
+
+                torax: {
+                    titulo: "Como medir o tórax",
+                    texto:
+                        "Contorne com a fita métrica a região mais larga do tórax, mantendo a fita reta e sem apertar."
+                },
+
+                cintura: {
+                    titulo: "Como medir a cintura",
+                    texto:
+                        "Passe a fita métrica ao redor da cintura, na região mais estreita do tronco, sem apertar."
+                },
+
+                quadril: {
+                    titulo: "Como medir o quadril",
+                    texto:
+                        "Contorne com a fita métrica a região mais larga do quadril e dos glúteos."
+                },
+
+                pescoco: {
+                    titulo: "Como medir o pescoço",
+                    texto:
+                        "Passe a fita ao redor da base do pescoço, mantendo-a confortável e sem apertar."
+                },
+
+                ombro: {
+                    titulo: "Como medir o ombro",
+                    texto:
+                        "Meça a distância entre as extremidades dos ombros, mantendo a fita reta."
+                },
+
+                braco: {
+                    titulo: "Como medir o braço",
+                    texto:
+                        "Meça do final do ombro até o início do punho, acompanhando o comprimento do braço."
+                },
+
+                punho: {
+                    titulo: "Como medir o punho",
+                    texto:
+                        "Contorne o punho com a fita métrica sem apertar."
+                },
+
+                entrepernas: {
+                    titulo: "Como medir a entreperna",
+                    texto:
+                        "Meça da região interna superior da perna até o ponto onde deseja que a peça termine."
+                }
+
+            };
+
+
+            const elementos =
+                document.querySelectorAll(
+                    "[data-medida]"
+                );
+
+
+            function mostrarInstrucao(nome) {
+
+                const instrucao =
+                    instrucoes[nome];
+
+                if (!instrucao) {
+                    return;
+                }
+
+                titulo.textContent =
+                    instrucao.titulo;
+
+                texto.textContent =
+                    instrucao.texto;
+
+                    // -----------------------------------------
+                    // MOSTRAR FITA DA MEDIDA SELECIONADA
+                    // -----------------------------------------
+
+                    const fitas =
+                        document.querySelectorAll(
+                            ".fita-torax, .fita-cintura, .fita-quadril"
+                        );
+
+                    fitas.forEach(function (fita) {
+
+                        fita.style.opacity = "0";
+
+                    });
+
+
+                    const fitaSelecionada =
+                        document.querySelector(
+                            ".fita-" + nome
+                        );
+
+                    if (fitaSelecionada) {
+
+                        fitaSelecionada.style.opacity = "1";
+
+                    }
+            }
+
+
+            elementos.forEach(function (elemento) {
+
+                const nome =
+                    elemento.dataset.medida;
+
+                // Desktop
+                elemento.addEventListener(
+                    "mouseenter",
+                    function () {
+
+                        mostrarInstrucao(nome);
+
+                    }
+                );
+
+
+                // Celular / toque
+                elemento.addEventListener(
+                    "click",
+                    function () {
+
+                        mostrarInstrucao(nome);
+
+                    }
+                );
+
+            });
+
+        });
+
+</script>

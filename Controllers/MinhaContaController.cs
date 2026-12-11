@@ -520,5 +520,179 @@ namespace LojaWeb_2.Controllers
                 $"Pedido_{pedido.Id}.pdf");
         }
 
+        // =========================================
+        // SALVAR MEDIDAS CORPORAIS
+        // =========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SalvarMedidas(
+            [FromBody] MedidasCorporais model)
+        {
+            // -----------------------------------------
+            // USUÁRIO LOGADO
+            // -----------------------------------------
+
+            var usuario = await _userManager.GetUserAsync(User);
+
+            if (usuario == null)
+            {
+                return Unauthorized();
+            }
+
+
+            // -----------------------------------------
+            // LOCALIZA O CLIENTE
+            // -----------------------------------------
+
+            var cliente = await _context.Clientes
+                .FirstOrDefaultAsync(c =>
+                    c.Email == usuario.Email);
+
+            if (cliente == null)
+            {
+                return NotFound(new
+                {
+                    sucesso = false,
+                    mensagem = "Cadastro de cliente não encontrado."
+                });
+            }
+
+
+            // -----------------------------------------
+            // PROCURA AS MEDIDAS EXISTENTES
+            // -----------------------------------------
+
+            var medidas = await _context.MedidasCorporais
+                .FirstOrDefaultAsync(m =>
+                    m.ClienteId == cliente.Id);
+
+
+            // -----------------------------------------
+            // SE NÃO EXISTIR, CRIA
+            // -----------------------------------------
+
+            if (medidas == null)
+            {
+                medidas = new MedidasCorporais
+                {
+                    ClienteId = cliente.Id
+                };
+
+                _context.MedidasCorporais.Add(medidas);
+            }
+
+
+            // -----------------------------------------
+            // ATUALIZA AS MEDIDAS
+            // -----------------------------------------
+
+            medidas.Pescoco = model.Pescoco;
+            medidas.Torax = model.Torax;
+            medidas.Ombro = model.Ombro;
+            medidas.Braco = model.Braco;
+            medidas.Punho = model.Punho;
+            medidas.Cintura = model.Cintura;
+            medidas.Quadril = model.Quadril;
+            medidas.Entrepernas = model.Entrepernas;
+
+
+            // -----------------------------------------
+            // SALVA NO BANCO
+            // -----------------------------------------
+
+            await _context.SaveChangesAsync();
+
+
+            return Json(new
+            {
+                sucesso = true,
+                mensagem = "Medidas corporais salvas com sucesso."
+            });
+        }
+
+        // =========================================
+        // OBTER MEDIDAS CORPORAIS
+        // =========================================
+
+        [HttpGet]
+        public async Task<IActionResult> ObterMedidas()
+        {
+            // -----------------------------------------
+            // USUÁRIO LOGADO
+            // -----------------------------------------
+
+            var usuario = await _userManager.GetUserAsync(User);
+
+            if (usuario == null)
+            {
+                return Unauthorized();
+            }
+
+
+            // -----------------------------------------
+            // LOCALIZA O CLIENTE
+            // -----------------------------------------
+
+            var cliente = await _context.Clientes
+                .FirstOrDefaultAsync(c =>
+                    c.Email == usuario.Email);
+
+            if (cliente == null)
+            {
+                return NotFound(new
+                {
+                    sucesso = false,
+                    mensagem = "Cadastro de cliente não encontrado."
+                });
+            }
+
+
+            // -----------------------------------------
+            // LOCALIZA AS MEDIDAS
+            // -----------------------------------------
+
+            var medidas = await _context.MedidasCorporais
+                .FirstOrDefaultAsync(m =>
+                    m.ClienteId == cliente.Id);
+
+
+            // -----------------------------------------
+            // CLIENTE AINDA NÃO POSSUI MEDIDAS
+            // -----------------------------------------
+
+            if (medidas == null)
+            {
+                return Json(new
+                {
+                    sucesso = true,
+                    possuiMedidas = false
+                });
+            }
+
+
+            // -----------------------------------------
+            // RETORNA AS MEDIDAS
+            // -----------------------------------------
+
+            return Json(new
+            {
+                sucesso = true,
+                possuiMedidas = true,
+
+                medidas = new
+                {
+                    pescoco = medidas.Pescoco,
+                    torax = medidas.Torax,
+                    ombro = medidas.Ombro,
+                    braco = medidas.Braco,
+                    punho = medidas.Punho,
+                    cintura = medidas.Cintura,
+                    quadril = medidas.Quadril,
+                    entrepernas = medidas.Entrepernas
+                }
+            });
+        }
+
     }
 }

@@ -28,6 +28,8 @@ namespace LojaWeb_2.Data
 
         public DbSet<MedidaModelagem> MedidasModelagem { get; set; }
 
+        public DbSet<MedidasCorporais> MedidasCorporais { get; set; }
+
         public DbSet<PerfilImportacao> PerfisImportacao { get; set; }
 
         public DbSet<Combo> Combos { get; set; }
@@ -148,6 +150,16 @@ namespace LojaWeb_2.Data
             // Tabela Cliente já existente no banco
             modelBuilder.Entity<Cliente>()
              .ToTable("Cliente");
+
+            // =========================================
+            // RELACIONAMENTO CLIENTE → MEDIDAS CORPORAIS
+            // =========================================
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .HasOne(m => m.Cliente)
+                .WithOne()
+                .HasForeignKey<MedidasCorporais>(m => m.ClienteId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // RELAÇÃO VENDA → CLIENTE
             modelBuilder.Entity<Venda>()
@@ -380,6 +392,42 @@ namespace LojaWeb_2.Data
 
             modelBuilder.Entity<MedidaModelagem>()
                 .Property(x => x.AberturaManga)
+                .HasPrecision(5, 2);
+
+            // =========================================
+            // PRECISÃO DAS MEDIDAS CORPORAIS
+            // =========================================
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Pescoco)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Torax)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Ombro)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Braco)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Punho)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Cintura)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Quadril)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<MedidasCorporais>()
+                .Property(x => x.Entrepernas)
                 .HasPrecision(5, 2);
         }
     }

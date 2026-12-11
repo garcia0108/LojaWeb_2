@@ -481,6 +481,8 @@ namespace LojaWeb_2.Controllers
                     .ThenInclude(c => c.Imagens)
                 .Include(p => p.Cores)
                     .ThenInclude(c => c.ImagemPrincipal)
+                .Include(p => p.Modelagem)
+                    .ThenInclude(m => m.Medidas)
                 .FirstOrDefaultAsync(p =>
                     p.Id == id &&
                     p.Ativo);
